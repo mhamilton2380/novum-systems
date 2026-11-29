@@ -115,7 +115,9 @@ export function initHomeHero() {
 
     gl.useProgram(F); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(aQ); gl.vertexAttribPointer(aQ, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform4f(uC, 0.02, 0.05, 0.094, reduce ? 1 : (t < 3.3 ? 0.16 : moving ? 0.24 : 0.55));
+    // trails soften the flight in, then ease out before the N sets, so it lands sharp with no snap
+    const settle = clamp((t - 1.7) / 1.0, 0, 1), sharp = settle * settle * (3 - 2 * settle);
+    gl.uniform4f(uC, 0.02, 0.05, 0.094, reduce ? 1 : moving ? 0.24 : 0.16 + (0.55 - 0.16) * sharp);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(aQ);
 
     const intro = clamp(t / 0.6, 0, 1), k = S / 64, breathe = clamp(t - 3, 0, 1);
